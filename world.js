@@ -115,6 +115,7 @@
   endStage = function() {
     oldEndStage();
     const lines = ['They reach the lobby. The night still feels like theirs.','They follow the applause upstairs. The empty desk disappears behind them.','The gavel falls one last time. Dinner is about to go very wrong.','The aisle is full of reaching hands. Time to stand their ground.','The stage is lost. The only way out is over the tables.','The crowd pulls them apart. This is where they fight their way back.'];
+    if(level===5)setBg($('result-bg'),'apart');
     $('result-note').textContent=lines[level];
     $('continue-btn').textContent=(level===3||level===5)?'▶ STAND YOUR GROUND':'▶ NEXT CINEMATIC';
   };
@@ -221,9 +222,9 @@
     if(fight.time-fight.lastStrike<.30)return;
     fight.lastStrike=fight.time;fight.action=(fight.time%1>.55)?'kick':'punch';fight.actionUntil=fight.time+.38;
     if(fight.enemyPhase==='defeated')return;
-    if(fight.enemyX>.73){$('fight-dialogue').textContent='Let them come closer. Your partner is watching your back.';return;}
+    if(fight.enemyX>.73){$('fight-dialogue').textContent=fight.which?'Let them come closer. Wait for an opening.':'Let them come closer. Your partner is watching your back.';return;}
     fightSound('strike');fight.enemyHP--;fight.enemyHitUntil=fight.time+.34;fight.enemyX=Math.min(.78,fight.enemyX+.045);
-    $('fight-dialogue').textContent=fight.hero?'She drives the guest back. “Still beside you!”':'He makes a little room. “Your turn!”';
+    $('fight-dialogue').textContent=fight.hero?'She drives the guest back. “Keep coming!”':'He makes a little room. “Your turn!”';
     if(fight.enemyHP<=0){fight.enemyPhase='defeated';fight.enemyDownUntil=fight.time+.8;fightSound('clear');}
   }
   function setBlock(value){
@@ -231,7 +232,7 @@
     if(value&&fight.state==='play'){$('fight-dialogue').textContent='Guard up. Release block and strike when there is an opening.';}
   }
   $('fight-strike').onclick=strike;
-  $('fight-switch').onclick=()=>{if(!fight||fight.state!=='play'||paused)return;fight.hero=1-fight.hero;fight.action='walk';fight.actionUntil=fight.time+.35;updateFightHUD();$('fight-dialogue').textContent=fight.hero?'“I’ve got this. Stay close.”':'“Right here. Keep moving.”';};
+  $('fight-switch').onclick=()=>{if(!fight||fight.state!=='play'||paused)return;fight.hero=1-fight.hero;fight.action='walk';fight.actionUntil=fight.time+.35;updateFightHUD();$('fight-dialogue').textContent=fight.hero?'“I’ve got this. Keep going!”':'“Right here. Keep moving.”';};
   const guard=$('fight-block');
   guard.addEventListener('click',e=>{if(e.detail===0&&screen==='fight'&&fight?.state==='play'&&!paused)setBlock(!fight.blocking);});
   guard.addEventListener('pointerdown',e=>{e.preventDefault();if(screen!=='fight'||paused||fight?.state!=='play')return;guard.setPointerCapture(e.pointerId);blockPointers.add(e.pointerId);setBlock(true);});
@@ -251,11 +252,11 @@
     fight.state='won';fight.blocking=false;setBlock(false);$('fight-pause').disabled=true;
     totalScore+=3000;
     $('fight-intro-label').textContent='PATH CLEAR · +3,000';
-    $('fight-intro-title').textContent=fight.which?'FOUND YOU.':'SIDE BY SIDE.';
-    $('fight-intro-text').textContent=fight.which?'The last zombie stumbles aside. They reach across the gap, catch each other’s hands, and run. The night ends with both of them.':'She catches his sleeve. He rights the fallen chair. The band is still playing, and they have a path toward the stage.';
+    $('fight-intro-title').textContent=fight.which?'ONE TABLE LEFT.':'SIDE BY SIDE.';
+    $('fight-intro-text').textContent=fight.which?'The last zombie stumbles aside. Only a banquet table stands between them now.':'She catches his sleeve. He rights the fallen chair. The band is still playing, and they have a path toward the stage.';
     $('fight-begin').textContent=fight.which?'▶ REUNION FINALE':'▶ KEEP GOING';
     $('fight-skip').hidden=true;$('fight-intro').hidden=false;
-    $('fight-dialogue').textContent=fight.which?'“There you are.” “I wasn’t leaving without you.”':'“Beside you, then.” “Always.”';
+    $('fight-dialogue').textContent=fight.which?'“On three?” “One, two…”':'“Beside you, then.” “Always.”';
   }
   function tickFight(dt){
     if(!fight||fight.state!=='play'||paused)return;
@@ -266,7 +267,7 @@
     }else if(fight.enemyPhase==='windup'&&fight.phaseTime>1.35){
       fight.enemyPhase='recover';fight.phaseTime=0;
       if(fight.blocking){fightSound('block');fight.enemyHP--;fight.enemyHitUntil=fight.time+.3;$('fight-dialogue').textContent='BLOCKED! The zombie staggers. Strike while it is off balance.';if(fight.enemyHP<=0){fight.enemyPhase='defeated';fight.enemyDownUntil=fight.time+.7;}}
-      else{fight.hp--;fight.action='hurt';fight.actionUntil=fight.time+.35;$('fight-dialogue').textContent='A glancing hit. Hold BLOCK when the enemy winds up.';if(fight.hp<=0){fight.hp=4;fight.coverUntil=fight.time+.8;$('fight-dialogue').textContent='Your partner pulls you clear. Catch your breath—keep going together.';}updateFightHUD();}
+      else{fight.hp--;fight.action='hurt';fight.actionUntil=fight.time+.35;$('fight-dialogue').textContent='A glancing hit. Hold BLOCK when the enemy winds up.';if(fight.hp<=0){fight.hp=4;fight.coverUntil=fight.time+.8;$('fight-dialogue').textContent=fight.which?'Your partner shouts a warning. You dodge clear and catch your breath.':'Your partner pulls you clear. Catch your breath—keep going together.';}updateFightHUD();}
     }else if(fight.enemyPhase==='recover'&&fight.phaseTime>1.1){fight.enemyPhase='approach';fight.phaseTime=0;}
     else if(fight.enemyPhase==='defeated'&&fight.time>fight.enemyDownUntil){
       fight.cleared++;updateFightHUD();if(fight.cleared>=3){winFight();return;}
@@ -282,8 +283,8 @@
     const base=h*.83,height=Math.min(340,h*.75),run=reduceMotion?0:Math.sin(t*6)*2;
     const action=fight.state==='won'?'victory':fight.blocking?'block':fight.time<fight.actionUntil?fight.action:'idle';
     sprite(ctx,fight.hero?'hero-her':'hero-him',action,w*.32,base+run,height,t);
-    const partnerX=fight.which&&fight.state!=='won'?.88:.16;
-    sprite(ctx,fight.hero?'hero-him':'hero-her',fight.time<fight.coverUntil?'punch':fight.state==='won'?'victory':'idle',w*partnerX,base-10,height*.82,t+.2,fight.which&&fight.state!=='won',.92);
+    const partnerX=fight.which?.88:.16;
+    sprite(ctx,fight.hero?'hero-him':'hero-her',fight.time<fight.coverUntil?'punch':fight.state==='won'?'victory':'idle',w*partnerX,base-10,height*.82,t+.2,fight.which,.92);
     if(fight.cleared<3){
       const type=enemyType(),sheet=['singer','drummer'].includes(type)?'band-enemies':'enemies';
       const enemyAction=fight.enemyPhase==='defeated'?'defeat':fight.time<fight.enemyHitUntil?'hit':fight.enemyPhase==='windup'?'attack':fight.enemyPhase==='approach'?'walk':'idle';

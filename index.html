@@ -63,7 +63,7 @@
     <div class="control-wrap"><div class="note-legend"><span>★ = BONUS</span><span>▮ = HOLD UNTIL THE END</span><span>✦ = DOUBLE HIT</span></div><div class="pad-row" id="pads"><button class="pad" data-lane="0" aria-label="Left arrow"><span class="num">A / ←</span>◀</button><button class="pad" data-lane="1" aria-label="Down arrow"><span class="num">S / ↓</span>▼</button><button class="pad" data-lane="2" aria-label="Up arrow"><span class="num">W / ↑</span>▲</button><button class="pad" data-lane="3" aria-label="Right arrow"><span class="num">D / →</span>▶</button></div></div>
   </section>
   <section class="screen" id="results"><div id="result-bg" class="backdrop"></div><div class="pixel-overlay"></div><div class="result-panel"><div class="brand" id="result-chapter">STAGE 01 COMPLETE</div><div class="topline"><div><h2 style="margin:10px 0 3px;font-weight:1000;font-size:28px">STAGE CLEAR!</h2><div class="secondary" id="result-note">Still breathing. Keep moving.</div></div><div id="result-grade" class="result-grade">A</div></div><div class="result-stats"><div><strong id="res-score">000000</strong><small>SCORE</small></div><div><strong id="res-acc">94%</strong><small>ACCURACY</small></div><div><strong id="res-combo">20</strong><small>MAX COMBO</small></div></div><button id="continue-btn" class="big-btn">▶ NEXT CINEMATIC</button></div></section>
-  <section class="screen" id="ending"><div id="ending-bg" class="backdrop"></div><div class="pixel-overlay"></div><div class="bottom-fog"></div><div class="brand">TRUE ENDING UNLOCKED</div><h2 class="ending-title">BACK IN<br><span style="color:var(--mint)">STEP.</span></h2><p class="ending-desc">When the music peaks, they find each other again in the chaos, grab hands, and break through the undead crowd together. The last beat carries them out of the conference center side by side.</p><div class="chip" id="final-score" style="width:max-content;margin-bottom:22px">TOTAL SCORE: 000000</div><button id="replay-btn" class="big-btn">↻ PLAY THE STORY AGAIN</button><p class="footer-hint">Reunion ending complete — love and rhythm win the night.</p></section>
+  <section class="screen" id="ending"><div id="ending-bg" class="backdrop"></div><div class="pixel-overlay"></div><div class="bottom-fog"></div><div class="brand">TRUE ENDING UNLOCKED</div><h2 class="ending-title">BACK IN<br><span style="color:var(--mint)">STEP.</span></h2><p class="ending-desc">The ballroom fades in the rearview mirror. She taps the beat on the dashboard. He joins in on the wheel.</p><div class="chip" id="final-score" style="width:max-content;margin-bottom:22px">TOTAL SCORE: 000000</div><button id="replay-btn" class="big-btn">↻ PLAY THE STORY AGAIN</button><p class="footer-hint">Reunion ending complete — love and rhythm win the night.</p></section>
   <div id="pause-screen"><div class="pause-card"><div class="brand">ARCADE MODE</div><h2>PAUSED</h2><p class="modal-help">Tap the four arrows when notes reach the glowing line. For long notes, press and hold. Touch two arrows at once for linked beats. Misses never stop the story.</p><button id="resume-btn" class="big-btn">▶ RESUME</button><button id="restart-btn" class="big-btn alt-btn">↻ RESTART STAGE</button><button id="home-btn" class="text-btn">BACK TO TITLE</button></div></div>
 </div>
 <script>
@@ -99,16 +99,16 @@ const STAGES=[
 ];
 const COLORS=['#ff7184','#78ceff','#ffd17d','#bf97ff'];
 const FINALE_PANELS=[
- ['escape','FOUND YOU','In the crush of the ballroom, they hear each other over the music, lock eyes across the chaos, and fight back toward the same table.'],
- ['lobby','SIDE BY SIDE','Their hands meet again. Together they shove through the undead crowd, sprint through the lobby, and burst beneath the conference center lights.'],
- ['drive','THE LAST DANCE','Outside, breathing hard and still laughing in disbelief, they race for the car as dawn edges in. This time, they leave together.']
+ ['escape','FOUND YOU','They leap across the last table and catch each other’s hands. “I wasn’t leaving without you.”'],
+ ['lobby','SIDE BY SIDE','They sprint through the lobby together. Behind them, the band plays on.'],
+ ['door','THE LAST DANCE','Outside, breathing hard and still laughing in disbelief, they race for the car as dawn edges in. This time, they leave together.']
 ];
 let difficulty='story',soundOn=true,screen='home',level=0,panel=0,finaleMode=false,audio=null,musicBus=null,sfxBus=null,notes=[],songStart=0,beatLen=.6,stageDuration=0,nextMusicBeat=0,elapsed=-10,active=false,paused=false,loopId=0,judgeTimeout=0,combo=0,maxCombo=0,score=0,totalScore=0,hits=0,quality=0,judged=0,lastBeatVis=-1,particles=[],laneDown=[false,false,false,false],pointerLanes=new Map(),keyDown=new Set();
 let canvas=$('note-canvas'),g=canvas.getContext('2d'),cw=0,ch=0,ratio=1;
 function display(name){screen=name;for(const s of screens)$(s).classList.toggle('show',s===name);}
 function im(name){return ASSETS[name]||'';}
 function setBg(el,name){el.style.backgroundImage=`url("${im(name)}")`;}
-setBg($('home-bg'),'drive');setBg($('ending-bg'),'lobby');
+setBg($('home-bg'),'drive');setBg($('ending-bg'),'drive');
 function setDiff(d){difficulty=d;$('diff-story').classList.toggle('on',d==='story');$('diff-arcade').classList.toggle('on',d==='arcade');}
 $('diff-story').onclick=()=>setDiff('story');$('diff-arcade').onclick=()=>setDiff('arcade');
 $('sound-btn').onclick=()=>{soundOn=!soundOn;$('sound-btn').textContent=soundOn?'♫ SOUND ON':'♫ SOUND OFF'; if(musicBus)musicBus.gain.value=soundOn?.52:0;if(sfxBus)sfxBus.gain.value=soundOn?.28:0;};
