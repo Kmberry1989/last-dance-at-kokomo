@@ -29,3 +29,10 @@ Opening tests used the unmodified browser AudioContext, with mouse at 1366×900 
 The auction-to-ending tests passed on desktop and portrait with a controlled fallback clock and Web Audio disabled. Both brawls ran in real time. Unplayed notes were allowed to expire. These tests do not measure speaker output, perceived sync, haptics, real phone latency or browser engines other than Chromium.
 
 All three opening routes reached Going Once. Taps and holds scored, all four pad centers were accessible, and pause and resume passed in both chapters on all three layouts.
+
+## Landscape fight layout and Chapter Select shortcuts
+
+At 844×390 the original fight overlay cut off the title and most of the instructions. Compare [before](qa/before-landscape.png) and [after](qa/landscape-BANQUET.png). The new short landscape layout uses two columns and hides inactive fighting controls until Ready.
+
+- At 844×390 and 568×320, select each brawl. Verify that the instructions, Ready and Skip fit. Start, switch partners, block and strike. Check that the result fits after 3/3. Both fights passed at both sizes. See the [568×320 result](qa/short-won-FIGHT.png).
+- At those sizes, 390×844 and 1366×900, skip Banquet Brawl into The First Scream. Skip Fight for the Reunion into Found You. Step through Side by Side and The Last Dance, then replay from A Perfect Evening. Separately select Reunion Cinematic, skip to the ending and replay. All four layouts passed in Chromium.
